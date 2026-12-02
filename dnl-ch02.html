@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Flashcards</title>
+<style>
+:root{
+  --bg:#f6f5f1;--card:#fff;--ink:#1b1b1d;--muted:#6b6b70;--line:#e6e3dc;--soft:#efece5;
+  --accent:#b8332a;--ok:#2f8f5b;--warn:#c98612;--bad:#c23b2e;
+  --r:16px;--sh:0 1px 2px rgba(0,0,0,.04),0 12px 32px -20px rgba(0,0,0,.28);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c1f;--ink:#ececef;--muted:#9a9aa2;--line:#2c2c31;--soft:#25252a;--sh:0 1px 2px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#121214;--card:#1c1c1f;--ink:#ececef;--muted:#9a9aa2;--line:#2c2c31;--soft:#25252a;--sh:0 1px 2px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:720px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.01em;text-decoration:none;min-width:0}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:0 0 10px}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:10px;height:34px;min-width:34px;padding:0 10px;cursor:pointer;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:22px 18px 28px}
+h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:15px;margin:28px 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:16px 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:10px}
+.stack>*+*{margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.kpi{padding:12px 14px}.kpi b{display:block;font-size:24px;letter-spacing:-.02em;line-height:1.1}.kpi span{font-size:13px;color:var(--muted)}
+.how{font-size:14.5px;color:var(--muted);padding-left:18px;margin:0}.how li+li{margin-top:4px}
+.prog{height:6px;background:var(--soft);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.deck{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line);text-decoration:none}
+.deck:first-child{border-top:0}
+.deck:hover{background:var(--soft)}
+.deck .t{flex:1;min-width:0}
+.deck .t b{display:block;font-weight:600}
+.deck .t small{color:var(--muted);font-size:13px}
+.deck .prog{width:70px;flex:0 0 70px}
+.deck .go{color:var(--muted);font-size:18px}
+.deck.grp{background:var(--soft);font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:9px 16px}
+.deck.grp:hover{background:var(--soft)}
+.deck.sub1{padding-left:30px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--muted);font-size:14px}
+.flash{padding:22px 20px;min-height:320px;display:flex;flex-direction:column;gap:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.chip.piege{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.chip.synthese{background:var(--ink);color:var(--bg)}
+.q{font-size:23px;line-height:1.35;font-weight:650;letter-spacing:-.01em}
+.r{font-size:18px;line-height:1.55;padding-top:16px;border-top:1px dashed var(--line)}
+.hint{font-size:14px;color:var(--muted)}
+.flash.synth{border:2px solid var(--ink)}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grade button{padding:14px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:16px}
+.grade button small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+.grade .g1{color:var(--bad)}.grade .g2{color:var(--warn)}.grade .g3{color:var(--ok)}
+.unsure{display:inline-block;background:var(--warn);color:#fff;font-size:11px;font-weight:700;padding:0 6px;border-radius:6px;vertical-align:2px}
+.gwrap{overflow-x:auto}
+table.gx{width:100%;border-collapse:collapse;font-size:15px;min-width:380px}
+table.gx th{font-size:12px;color:var(--muted);padding:6px;border-bottom:1px solid var(--line);text-align:center}
+table.gx th:first-child{text-align:left}
+table.gx td{padding:9px 6px;border-bottom:1px solid var(--line)}
+table.gx td.c{text-align:center;width:90px}
+table.gx tr.ok td{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+table.gx tr.ko td{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+table.gx input{width:20px;height:20px;accent-color:var(--accent)}
+kbd{font:11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--muted)}
+.btn.pri kbd{color:#fff;border-color:rgba(255,255,255,.55);background:transparent}
+.res{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+footer{max-width:720px;margin:0 auto;padding:6px 18px 40px;color:var(--muted);font-size:13px}
+footer button{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
+@media (max-width:520px){.q{font-size:21px}.kpi b{font-size:21px}.deck .prog{display:none}h1{font-size:22px}}
+@media (hover:none){kbd{display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#"><i></i><span id="brand">Flashcards</span></a>
+  <span class="sp"></span>
+  <button class="ib" id="theme" title="Clair / sombre" aria-label="Changer de thème">◐</button>
+</div></header>
+<main id="view"></main>
+<footer id="foot"></footer>
+<script>
+(function(){
+'use strict';
+const CH={"id":"dnl-ch02","matiere":"DNL SES","numero":2,"titre":"Climate governance & the threats to nature","couleur":"#1f7a49","types":{"def":"Word","meca":"Answer","chiffre":"Figure","auteur":"Source","piege":"Watch out"},"plan":[{"id":"defs","court":"Definitions","titre":"1. Definitions to learn by heart"},{"id":"levels","court":"Levels & benefits","titre":"2-3. Three levels, the most efficient one, benefits of MCG"},{"id":"actors","court":"Actors","titre":"4. The actors and what they do"},{"id":"threats","court":"5 threats","titre":"5. The five biggest threats to nature"},{"id":"cases","court":"Case studies","titre":"6. Case studies to quote"}],"cartes":[{"id":"d01","s":"defs","type":"def","t":"climate governance","q":"Define **climate governance**.","r":"The process through which **States and non-State actors** take action by **implementing public policies** to fight climate change. It is a **multilevel process**: international, national, local."},{"id":"d02","s":"defs","type":"def","t":"multilevel climate governance","q":"Define **multilevel climate governance (MCG)**.","r":"A **continuous process of discussions and negotiations** between national and local governments, international organizations, the private sector, NGOs and other social actors. Processes can be **formal or informal**."},{"id":"d03","s":"defs","type":"def","t":"a driver","q":"What is **a driver** (of biodiversity loss)?","r":"**A force that makes something happen**, a main cause. The IPBES identified **five key drivers** of biodiversity loss."},{"id":"d04","s":"defs","type":"def","t":"mitigation / adaptation","q":"**Mitigation** vs **adaptation**?","r":"**Mitigation** = reducing emissions to limit climate change. **Adaptation** = adjusting to the effects of climate change. Example: the private sector creates **mitigation and adaptation technologies**."},{"id":"d05","s":"defs","type":"def","t":"NDCs","q":"What are **NDCs**?","r":"**Nationally Determined Contributions**: each country's climate plan under the **Paris Agreement**, updated **every 5 years**."},{"id":"d06","s":"defs","type":"def","t":"2030 Agenda","q":"What is **the 2030 Agenda**?","r":"The UN road map: **17 Sustainable Development Goals (SDGs)** to reach by 2030. **SDG 13 = climate action.**"},{"id":"d07","s":"defs","type":"def","t":"cryosphere","q":"What is the **cryosphere**?","r":"**The sum total of the planet's frozen water**: ice, snow, permafrost. It is melting fast because of global heating (Bill McGuire)."},{"id":"v01","s":"defs","type":"def","t":"la gouvernance climatique","q":"**la gouvernance climatique**","r":"**climate governance**"},{"id":"v02","s":"defs","type":"def","t":"les acteurs non étatiques","q":"**les acteurs non étatiques**","r":"**non-State actors**"},{"id":"v03","s":"defs","type":"def","t":"mettre en œuvre des politiques publiques","q":"**mettre en œuvre des politiques publiques**","r":"**to implement public policies**"},{"id":"v04","s":"defs","type":"def","t":"l'atténuation","q":"**l'atténuation** (du changement climatique)","r":"**mitigation**"},{"id":"v05","s":"defs","type":"def","t":"les objectifs de développement durable","q":"**les objectifs de développement durable (ODD)**","r":"**the Sustainable Development Goals (SDGs)**"},{"id":"v06","s":"defs","type":"def","t":"l'Accord de Paris","q":"**l'Accord de Paris**","r":"**the Paris Agreement**"},{"id":"syn-defs","s":"defs","type":"synthese","t":"synthèse définitions","q":"À l'oral, déroule tout le raisonnement de cette partie : what is climate governance and which tools exist?","r":"① **Climate governance** = States and **non-State actors** implement **public policies** against climate change. ② It is **multilevel**: international, national, local (**MCG** = continuous discussions and negotiations, formal or informal). ③ Its tools: **Paris Agreement**, **NDCs** every 5 years, **2030 Agenda** with **17 SDGs** (SDG 13). ④ Two kinds of action: **mitigation** and **adaptation**."},{"id":"l01","s":"levels","type":"meca","t":"the three levels","q":"Give the **three levels** of climate governance with one actor each.","r":"**Global**: UN (COP), EU, Paris Agreement. **National**: government, ministries, laws, carbon tax, NDCs. **Local**: cities, city hall, planners (a city like **Amiens**)."},{"id":"l02","s":"levels","type":"meca","t":"most efficient level","q":"**Which level is the most efficient?** Answer + nuance.","r":"The **local level**: closest to citizens, it makes decisions that can really be implemented (**Paul Romer**: cities; **Peter Hall**: \"the planners took control\"). **BUT** it only works if all levels **cooperate**: **coherence** with national and global plans."},{"id":"l03","s":"levels","type":"meca","t":"benefits of MCG","q":"Give **4 benefits** of multilevel climate governance.","r":"**Coherence** between local, national and international plans · **collaboration, innovation and learning** · shares **knowledge, ideas and perspectives** · sets **objectives jointly** with clear roles · tools for **monitoring and reporting**."},{"id":"l04","s":"levels","type":"meca","t":"most vulnerable","q":"Who is **the most vulnerable** to climate change?","r":"**Poor countries, the elderly, children, coastal people** (Calais, Berck). That is why **all social actors** must take part in decisions."},{"id":"l05","s":"levels","type":"piege","t":"local, not alone","q":"Watch out: \"the local level is the most efficient, so the others are useless\"?","r":"**False.** Local action must fit national laws and global agreements (**Paris Agreement**). Without **coherence**, local efforts contradict each other."},{"id":"syn-levels","s":"levels","type":"synthese","t":"synthèse niveaux","q":"À l'oral, déroule tout le raisonnement de cette partie : which level should act?","r":"① Climate change hits **all levels** (global, national, local), the **most vulnerable** first. ② So all levels must act: **UN/EU**, **government**, **cities**. ③ The **local level** is the most efficient: closest to citizens (**Peter Hall**, **Paul Romer**). ④ **But** it needs **coherence** with the other levels: that is the main benefit of **MCG**, with **collaboration** and **shared knowledge**."},{"id":"a01","s":"actors","type":"meca","t":"public sector","q":"**Public sector**: role + example.","r":"Develops **public policies, laws and regulations** at national or subnational level. Example: **carbon tax**, emission rights."},{"id":"a02","s":"actors","type":"meca","t":"local governments","q":"**Local governments**: role + example.","r":"The level **closest to citizens**: makes **locally implementable decisions** within international agreements like the **Paris Agreement**. Example: the **city hall**."},{"id":"a03","s":"actors","type":"meca","t":"civil society","q":"**Civil society**: role + example.","r":"NGOs, associations, youth: **participate in and influence decision-making**, drive **local action**. Example: **Greenpeace**; **Youth for Climate Argentina**."},{"id":"a04","s":"actors","type":"meca","t":"private sector","q":"**Private sector**: role + example.","r":"One of the **biggest GHG emitters**: must **cut emissions** and can create **mitigation and adaptation technologies**. Example: **TotalEnergies**."},{"id":"a05","s":"actors","type":"meca","t":"academia","q":"**Academia**: role + example.","r":"Provides **knowledge and research** so decisions are based on science. Example: new tools like **wind turbines, solar panels**."},{"id":"a06","s":"actors","type":"meca","t":"international bodies","q":"**International bodies**: role + example.","r":"**Negotiate global agreements**. Example: the **UN (COP)**, the **EU**."},{"id":"a07","s":"actors","type":"chiffre","t":"Argentina","q":"What did **Youth for Climate Argentina** achieve?","r":"With **44 organizations**, they made Argentina **the first Latin American State to declare a climate and ecological emergency**."},{"id":"v07","s":"actors","type":"def","t":"la société civile","q":"**la société civile**","r":"**civil society**"},{"id":"v08","s":"actors","type":"def","t":"le secteur privé","q":"**le secteur privé**","r":"**the private sector**"},{"id":"v09","s":"actors","type":"def","t":"le monde universitaire","q":"**le monde universitaire, la recherche**","r":"**academia**"},{"id":"v10","s":"actors","type":"def","t":"les émissions de gaz à effet de serre","q":"**les émissions de gaz à effet de serre (GES)**","r":"**greenhouse gas (GHG) emissions**"},{"id":"syn-actors","s":"actors","type":"synthese","t":"synthèse acteurs","q":"À l'oral, déroule tout le raisonnement de cette partie : who acts against climate change?","r":"① **Public sector**: laws, **carbon tax**. ② **Local governments**: **city hall**, local decisions within the **Paris Agreement**. ③ **Civil society**: **Greenpeace**, **Youth for Climate Argentina** (first climate emergency in Latin America). ④ **Private sector**: big emitter, **TotalEnergies**. ⑤ **Academia**: research, **solar panels**. ⑥ **International bodies**: **UN, EU**."},{"id":"t00","s":"threats","type":"chiffre","t":"wildlife since 1970","q":"How much have **wildlife populations** fallen since 1970?","r":"They have **plummeted by more than two-thirds** (The Guardian, 2021, IPBES)."},{"id":"t01","s":"threats","type":"meca","t":"threat 1","q":"Threat 1: **changes in land and sea use**. Example?","r":"**US prairies** turned into cropland for **soy, corn and wheat** (Tyler Lark)."},{"id":"t02","s":"threats","type":"meca","t":"threat 2","q":"Threat 2: **direct exploitation of natural resources**. Example?","r":"**Groundwater pumping**, a \"hidden crisis\": people don't see it. **Ogallala aquifer**: rivers run dry, fish disappear."},{"id":"t03","s":"threats","type":"meca","t":"threat 3","q":"Threat 3: **climate change**. Example?","r":"**2019 heatwave, 43°C in Montpellier**: bird chicks starved. Climate and biodiversity: **\"Solve both or solve neither.\"**"},{"id":"t04","s":"threats","type":"meca","t":"threat 4","q":"Threat 4: **pollution**. Example?","r":"**Nitrogen** kills lichens in the **Scottish rainforest**; **marine plastic ×10 since 1980**."},{"id":"t05","s":"threats","type":"meca","t":"threat 5","q":"Threat 5: **invasive (alien) species**. Example?","r":"**Mice** brought by sailors eat **albatross chicks** on **Gough Island**."},{"id":"v11","s":"threats","type":"def","t":"l'érosion de la biodiversité","q":"**l'érosion de la biodiversité**","r":"**biodiversity loss**"},{"id":"v12","s":"threats","type":"def","t":"les espèces invasives","q":"**les espèces invasives (exotiques)**","r":"**invasive (alien) species**"},{"id":"v13","s":"threats","type":"def","t":"les eaux souterraines","q":"**les eaux souterraines**","r":"**groundwater**"},{"id":"syn-threats","s":"threats","type":"synthese","t":"synthèse menaces","q":"À l'oral, déroule tout le raisonnement de cette partie : the five biggest threats to nature.","r":"Wildlife **-2/3 since 1970** (IPBES). ① **Land and sea use**: US prairies → cropland. ② **Direct exploitation**: groundwater, **Ogallala**. ③ **Climate change**: **43°C Montpellier** 2019. ④ **Pollution**: nitrogen, plastic ×10. ⑤ **Invasive species**: mice on **Gough Island**."},{"id":"c01","s":"cases","type":"auteur","t":"Nepal and Tibet","q":"**Nepal and Tibet floods** (Bill McGuire, 2026): cause and warning?","r":"Melting ice and permafrost cause **landslides, glacial lake outburst floods, earthquakes**. Warning: global heating is **all-pervasive**, no place is safe."},{"id":"c02","s":"cases","type":"chiffre","t":"Maldives and Bangladesh","q":"**+1 m sea level**: what happens to the **Maldives** and **Bangladesh**?","r":"**Maldives**: the nation disappears. **Bangladesh**: about **18 million people** lose their homes (UN-Habitat, 2022)."},{"id":"c03","s":"cases","type":"auteur","t":"urbanization","q":"**Urbanization** (OECD video, 2012): figure + Peter Hall's solution?","r":"**50%** of people live in cities. Peter Hall: not the market, the **planners** must take control."},{"id":"c04","s":"cases","type":"piege","t":"2030 Agenda critique","q":"Give a **critique of the 2030 Agenda**.","r":"A bit **utopian**, and some goals clash: **economic growth** vs **responsible consumption and production**."},{"id":"syn-cases","s":"cases","type":"synthese","t":"synthèse exemples","q":"À l'oral, déroule tout le raisonnement de cette partie : which examples prove climate change needs governance?","r":"① **Nepal and Tibet** (McGuire 2026): melting ice → **landslides, floods, earthquakes**. ② **Asia**: +1 m sea level = **Maldives** disappear, **18 million** homeless in Bangladesh. ③ **Cities**: **50%** urban, **planners** must lead (Peter Hall). ④ **2030 Agenda**: a shared plan, but **utopian** and contradictory."}],"maj":"02/12/2026"};
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\[\?\]/g,'<span class="unsure" title="lecture incertaine">?</span>').replace(/\n/g,'<br>');
+const h=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild};
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+// ---- thème
+const root=document.documentElement;
+const applyTheme=t=>{if(t)root.setAttribute('data-theme',t);else root.removeAttribute('data-theme')};
+applyTheme(ls.get('fc:theme',null));
+$('#theme').onclick=()=>{const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);const t=dark?'light':'dark';applyTheme(t);ls.set('fc:theme',t)};
+
+if(!CH){$('#view').innerHTML='<div class="card pad">Paquet introuvable.</div>';return}
+root.style.setProperty('--accent',CH.couleur||'#b8332a');
+document.title=CH.matiere+' · Ch. '+CH.numero+' · Flashcards';
+$('#brand').textContent=CH.matiere+' · Ch. '+CH.numero;
+
+// ---- structure
+const TYPES=Object.assign({def:'Définition',meca:'Mécanisme',chiffre:'Chiffre',auteur:'Auteur',piege:'Piège',synthese:'Synthèse orale'},CH.types||{});
+const flat=[];(function walk(ns,d,p){(ns||[]).forEach(n=>{n._d=d;n._p=p;flat.push(n);walk(n.enfants,d+1,n)})})(CH.plan,0,null);
+const node=id=>flat.find(n=>n.id===id);
+const subIds=n=>{const a=[n.id];(function w(ns){(ns||[]).forEach(c=>{a.push(c.id);w(c.enfants)})})(n.enfants);return a};
+const cardsOf=sid=>CH.cartes.filter(c=>c.s===sid);
+const card=id=>CH.cartes.find(c=>c.id===id);
+const isSynth=c=>c.type==='synthese';
+
+// ---- progression (dans ce navigateur uniquement)
+const KEY='fc:p:'+CH.id;
+let P=ls.get(KEY,{cards:{}});if(!P||typeof P!=='object'||!P.cards)P={cards:{}};
+let saved=true;
+const save=()=>{saved=ls.set(KEY,P)};
+const INTERVALS=[0,1,3,7,14,30];
+const st=id=>P.cards[id]||{box:0,due:null,seen:0,last:null};
+const isDue=id=>{const s=st(id);return !s.due||s.due<=today()};
+function grade(id,g){const s=Object.assign({},st(id));s.seen=(s.seen||0)+1;s.last=g;
+  if(g==='rate'){s.box=0;s.due=today()}else if(g==='dur'){s.box=Math.max(1,s.box||0);s.due=addDays(today(),1)}else{s.box=Math.min(5,(s.box||0)+1);s.due=addDays(today(),INTERVALS[s.box])}
+  P.cards[id]=s;save()}
+function stats(ids){const cs=CH.cartes.filter(c=>ids.includes(c.s));const m=cs.filter(c=>st(c.id).box>=2).length;
+  return{total:cs.length,due:cs.filter(c=>isDue(c.id)).length,mastered:m,seen:cs.filter(c=>st(c.id).seen>0).length,pct:cs.length?m/cs.length:0}}
+const color=s=>!s.seen?'var(--line)':s.pct>=.75?'var(--ok)':s.pct>=.4?'var(--warn)':'var(--bad)';
+
+// ---- sessions
+let S=null;
+function queue(ids,o){const q=[];flat.filter(n=>ids.includes(n.id)).forEach(n=>{let cs=cardsOf(n.id).filter(c=>!o.due||isDue(c.id));
+  const syn=cs.filter(isSynth),nor=cs.filter(c=>!isSynth(c));q.push(...(o.ordered?nor:shuffle(nor)).map(c=>c.id),...syn.map(c=>c.id))});return q}
+function start(ids,o,label){S={q:queue(ids,o||{}),i:0,flip:false,res:{rate:0,dur:0,facile:0},again:{},label:label||'',grid:{}};S.n=S.q.length;render();window.scrollTo({top:0})}
+function doGrade(g){const id=S.q[S.i];grade(id,g);S.res[g]++;if(g==='rate'&&!S.again[id]){S.again[id]=1;S.q.push(id)}S.i++;S.flip=false;S.grid={};render()}
+document.addEventListener('keydown',e=>{if(!S||S.i>=S.q.length||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===' '){e.preventDefault();S.flip=!S.flip;render()}else if(S.flip&&['1','2','3'].includes(e.key)){e.preventDefault();doGrade(['rate','dur','facile'][+e.key-1])}});
+
+// ---- tableau à cocher
+function grille(c,etat,corr){const g=c.grille,box=h('<div class="gwrap"><table class="gx"><thead><tr><th></th>'+g.colonnes.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody></tbody></table></div>');
+  const tb=$('tbody',box);let bons=0;
+  g.lignes.forEach((ln,i)=>{const[lab,bonne]=ln,ch=etat[i],ok=ch===bonne;if(ok)bons++;
+    const tr=h('<tr class="'+(corr?(ok?'ok':'ko'):'')+'"><td>'+esc(lab)+'</td>'+g.colonnes.map(()=>'<td class="c"></td>').join('')+'</tr>');
+    g.colonnes.forEach((x,j)=>{const td=tr.children[j+1];
+      if(corr){if(j===bonne)td.innerHTML='<b style="color:var(--ok)">✓</b>';else if(j===ch)td.innerHTML='<b style="color:var(--bad)">✗</b>'}
+      else{const inp=h('<input type="radio" name="g'+i+'" '+(ch===j?'checked':'')+'>');inp.setAttribute('aria-label',lab+' : '+x);inp.onchange=()=>{etat[i]=j};td.appendChild(inp)}});
+    tb.appendChild(tr)});
+  if(corr)box.appendChild(h('<p class="small" style="font-weight:700;margin:8px 0 0">'+bons+' / '+g.lignes.length+' bien classés</p>'));
+  return box}
+
+// ---- vues
+function home(){const all=flat.map(n=>n.id),g=stats(all),w=h('<div></div>');
+  w.appendChild(h('<div><h1>'+esc(CH.titre)+'</h1><p class="sub">'+esc(CH.matiere)+' · Chapitre '+esc(CH.numero)+' · '+g.total+' cartes</p></div>'));
+  w.appendChild(h('<div class="kpis"><div class="card kpi"><b>'+g.due+'</b><span>à revoir aujourd’hui</span></div><div class="card kpi"><b>'+Math.round(g.pct*100)+' %</b><span>maîtrisé</span></div><div class="card kpi"><b>'+g.seen+'</b><span>cartes déjà vues</span></div></div>'));
+  const b=h('<div class="stack"></div>');
+  const b1=h('<button class="btn pri wide">Réviser maintenant ('+g.due+')</button>');b1.disabled=!g.due;b1.onclick=()=>{const order=flat.slice().sort((a,b)=>stats([a.id]).pct-stats([b.id]).pct).map(n=>n.id);start(order,{due:true},'À revoir aujourd’hui')};
+  const b2=h('<button class="btn wide">Tout le chapitre, dans l’ordre ('+g.total+')</button>');b2.onclick=()=>start(all,{ordered:true},'Tout le chapitre');
+  b.appendChild(b1);b.appendChild(b2);w.appendChild(b);
+  if(!g.due&&g.total)w.appendChild(h('<p class="small muted" style="margin:10px 0 0">Rien à revoir aujourd’hui. Les cartes reviendront à leur date.</p>'));
+  w.appendChild(h('<h2>Les paquets</h2>'));w.appendChild(deckList(CH.plan,0));
+  w.appendChild(h('<h2>Comment ça marche</h2>'));
+  w.appendChild(h('<ul class="how"><li>Lis la question. <b>Réponds à voix haute avant</b> de retourner la carte.</li><li>Note-toi honnêtement : <b>Raté</b> revient tout de suite, <b>Dur</b> demain, <b>Facile</b> dans 1, 3, 7, 14 puis 30 jours.</li><li>Reviens chaque jour sur « Réviser maintenant » : quelques minutes suffisent.</li></ul>'));
+  return w}
+function deckList(nodes,depth){const box=h('<div class="card" style="overflow:hidden"></div>');
+  (function walk(ns,d){ns.forEach(n=>{const s=stats(subIds(n));if(!s.total)return;
+    const own=cardsOf(n.id).length,kids=(n.enfants||[]).some(c=>stats(subIds(c)).total);
+    if(kids&&!own&&d===0){box.appendChild(h('<a class="deck grp" href="#'+encodeURIComponent(n.id)+'">'+esc(n.court||n.titre)+'</a>'))}
+    else{box.appendChild(h('<a class="deck'+(d>0?' sub1':'')+'" href="#'+encodeURIComponent(n.id)+'"><div class="t"><b>'+esc(n.court||n.titre)+'</b><small>'+s.total+' carte'+(s.total>1?'s':'')+(s.due?' · '+s.due+' à revoir':'')+'</small></div><div class="prog"><i style="width:'+(s.pct*100)+'%;background:'+color(s)+'"></i></div><span class="go">›</span></a>'))}
+    if(n.enfants)walk(n.enfants,d+1)})})(nodes,depth);
+  return box}
+function deckView(n){const ids=subIds(n),s=stats(ids),w=h('<div></div>');
+  const chain=[];let p=n._p;while(p){chain.unshift(p.court||p.titre);p=p._p}
+  w.appendChild(h('<p class="small muted" style="margin:0 0 6px"><a href="#">'+esc(CH.matiere)+' · Ch. '+esc(CH.numero)+'</a>'+chain.map(x=>' › '+esc(x)).join('')+'</p>'));
+  w.appendChild(h('<div><h1>'+esc(n.titre||n.court)+'</h1><p class="sub">'+s.total+' cartes · '+s.due+' à revoir · '+Math.round(s.pct*100)+' % maîtrisé</p></div>'));
+  const b=h('<div class="stack"></div>');
+  const b1=h('<button class="btn pri wide">Réviser ce paquet ('+s.due+')</button>');b1.disabled=!s.due;b1.onclick=()=>start(ids,{due:true},n.court||n.titre);
+  const b2=h('<button class="btn wide">Tout le paquet ('+s.total+')</button>');b2.disabled=!s.total;b2.onclick=()=>start(ids,{},n.court||n.titre);
+  const b3=h('<button class="btn sm" style="margin-top:14px">Copier le lien de ce paquet</button>');
+  b3.onclick=()=>{const u=location.href;const done=()=>{b3.textContent='Lien copié ✓';setTimeout(()=>b3.textContent='Copier le lien de ce paquet',1800)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,()=>prompt('Copie ce lien :',u));else prompt('Copie ce lien :',u)};
+  b.appendChild(b1);b.appendChild(b2);b.appendChild(b3);w.appendChild(b);
+  if((n.enfants||[]).some(c=>stats(subIds(c)).total)){w.appendChild(h('<h2>Dans ce paquet</h2>'));w.appendChild(deckList(n.enfants,1))}
+  return w}
+function session(){const w=h('<div></div>');
+  if(S.i>=S.q.length){const r=S.res;
+    w.appendChild(h('<div><h1>Session terminée</h1><p class="sub">'+S.n+' carte'+(S.n>1?'s':'')+(S.label?' · '+esc(S.label):'')+'</p></div>'));
+    w.appendChild(h('<div class="res"><span class="chip piege">Raté '+r.rate+'</span><span class="chip">Dur '+r.dur+'</span><span class="chip" style="color:var(--ok)">Facile '+r.facile+'</span></div>'));
+    if(!S.n)w.appendChild(h('<p class="muted">Rien à revoir dans ce paquet aujourd’hui.</p>'));
+    const b=h('<button class="btn pri wide">Retour</button>');b.onclick=()=>{S=null;render();window.scrollTo({top:0})};w.appendChild(b);return w}
+  const c=card(S.q[S.i]);if(!c){S.q.splice(S.i,1);return session()}
+  const n=node(c.s),syn=isSynth(c);
+  const top=h('<div class="top"><span>'+(S.i+1)+' / '+S.q.length+'</span><span class="sp"></span><button class="btn sm">Arrêter</button></div>');
+  top.querySelector('button').onclick=()=>{S.i=S.q.length;render()};w.appendChild(top);
+  w.appendChild(h('<div class="prog" style="margin-bottom:12px"><i style="width:'+(S.i/S.q.length*100)+'%;background:var(--accent)"></i></div>'));
+  const f=h('<div class="card flash'+(syn?' synth':'')+'"><div class="chips"><span class="chip '+esc(c.type)+'">'+esc(TYPES[c.type]||c.type)+'</span><span class="chip">'+esc(n?(n.court||n.titre):'')+'</span></div><div class="q">'+md(c.q)+'</div></div>');
+  if(syn&&!S.flip)f.appendChild(h('<div class="hint">À voix haute, sans support : tout le raisonnement de la partie, avec les exemples. Retourne seulement quand tu as fini.</div>'));
+  if(c.grille)f.appendChild(grille(c,S.grid,S.flip));
+  if(S.flip)f.appendChild(h('<div class="r">'+md(c.r)+'</div>'));
+  if(!S.flip){const b=h('<button class="btn pri wide">'+(c.grille?'Vérifier':'Voir la réponse')+' <kbd>espace</kbd></button>');b.onclick=()=>{S.flip=true;render()};f.appendChild(b)}
+  else{const x=st(c.id),nx=INTERVALS[Math.min(5,(x.box||0)+1)];
+    const g=h('<div class="grade"><button class="g1">Raté<small>tout de suite</small></button><button class="g2">Dur<small>demain</small></button><button class="g3">Facile<small>dans '+nx+' j</small></button></div>');
+    [...g.children].forEach((b,i)=>b.onclick=()=>doGrade(['rate','dur','facile'][i]));f.appendChild(g)}
+  w.appendChild(f);
+  if(!saved)w.appendChild(h('<p class="small" style="color:var(--bad);margin-top:12px">Ton navigateur bloque l’enregistrement (navigation privée ?). Tu peux réviser, mais ta progression ne sera pas gardée.</p>'));
+  return w}
+function render(){const v=$('#view');v.innerHTML='';
+  if(S){v.appendChild(session());return}
+  const id=decodeURIComponent(location.hash.slice(1)),n=id&&node(id);
+  v.appendChild(n?deckView(n):home())}
+window.addEventListener('hashchange',()=>{S=null;render();window.scrollTo({top:0})});
+const ft=$('#foot');
+ft.appendChild(h('<p>Ta progression est enregistrée <b>dans ce navigateur, sur cet appareil</b>. Personne d’autre ne la voit. Les cartes ne peuvent pas être modifiées ici.</p>'));
+const rz=h('<p><button>Remettre ma progression à zéro</button>'+(CH.maj?' · Cartes mises à jour le '+esc(CH.maj):'')+'</p>');
+rz.querySelector('button').onclick=()=>{if(confirm('Effacer ta progression sur ce chapitre ?')){P={cards:{}};ls.del(KEY);S=null;render()}};
+ft.appendChild(rz);
+render();
+})();
+</script>
+</body>
+</html>
