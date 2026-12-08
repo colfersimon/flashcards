@@ -1,0 +1,27 @@
+@font-face{font-family:Bebas;src:url(fonts/BebasNeue-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-400.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#0A1210;--card:#0E1A16;--card2:#122520;--line:#1E3A32;--ink:#EAF3EF;--mut:#9BB3AA;--mint:#3EE6A0;--coral:#FF6B4A;--ice:#7CC8FF;--sun:#FFD166}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#123b2c 0%,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:34px 18px 60px}
+a{color:var(--mint)}
+.back{display:inline-block;color:var(--mut);text-decoration:none;font-size:14px;margin-bottom:18px}
+.eyebrow{font-weight:800;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mint)}
+h1{font-family:Bebas,Impact,sans-serif;font-weight:400;font-size:clamp(44px,9vw,76px);line-height:.95;margin:6px 0 10px;letter-spacing:.01em}
+h2{font-family:Bebas,Impact,sans-serif;font-weight:400;font-size:34px;line-height:1;margin:34px 0 12px;letter-spacing:.02em}
+h3{font-size:17px;margin:0 0 6px}
+.lead{color:var(--mut);font-size:17px;margin:0 0 8px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1px solid currentColor}
+.mint{color:var(--mint)}.coral{color:var(--coral)}.ice{color:var(--ice)}.sun{color:var(--sun)}
+b,strong{color:#fff}
+ul,ol{margin:6px 0 0;padding-left:20px}li{margin-bottom:5px}
+.ex{color:var(--sun);font-weight:600}
+.fr{color:var(--mut);font-style:italic}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 8px;border-top:1px solid var(--line)}
+th{color:var(--mut);font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-top:0}
+.foot{margin-top:40px;color:var(--mut);font-size:13px}
+@media print{body{background:#fff;color:#111}b,strong{color:#000}.card{background:#fff;border-color:#ccc;break-inside:avoid}.back{display:none}.ex{color:#8a5a00}.mint{color:#0f6b47}.coral{color:#b3361b}.ice{color:#1d5fa0}.sun{color:#8a5a00}h1,h2{color:#0f6b47}}
